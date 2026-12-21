@@ -25,3 +25,8 @@ powershell -File serve.ps1
 ```
 
 Luego abre `http://localhost:8791`.
+
+## App Android (Kotlin)
+
+La carpeta `android/` tiene una versión nativa para Android con las mismas funciones, hecha con
+Kotlin, Jetpack Compose y Room. Instrucciones en [android/README.md](android/README.md).
