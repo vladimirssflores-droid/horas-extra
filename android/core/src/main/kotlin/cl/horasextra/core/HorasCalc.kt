@@ -9,6 +9,8 @@ import java.time.LocalDate
  * - Si ese día no tiene horario (día libre), toda la jornada trabajada (salida - entrada) cuenta como diferencia.
  * - Total del día = diferencia + horas adicionales * 60.
  * - Si falta la entrada o la salida, la diferencia y el total no existen (null).
+ * - Mejora respecto a la web: si la salida es anterior a la entrada (la jornada cruzó la medianoche),
+ *   la salida se cuenta como del día siguiente. Así salir a la 01:00 da horas extra y no un negativo.
  */
 object HorasCalc {
 
@@ -45,9 +47,10 @@ object HorasCalc {
     fun diffMinutes(record: WorkRecord?, date: LocalDate, schedule: Schedule): Int? {
         if (record == null) return null
         val salida = timeToMinutes(record.salida) ?: return null
-        if (timeToMinutes(record.entrada) == null) return null
+        val entrada = timeToMinutes(record.entrada) ?: return null
         val scheduledEnd = scheduledEndMinutes(date, schedule) ?: return workedMinutes(record)
-        return salida - scheduledEnd
+        val salidaReal = if (salida < entrada) salida + MINUTES_PER_DAY else salida
+        return salidaReal - scheduledEnd
     }
 
     /** Diferencia + horas adicionales (null si falta entrada o salida). */

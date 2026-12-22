@@ -64,3 +64,21 @@ class HorasCalcTest {
         assertEquals(1020, HorasCalc.scheduledEndMinutes(monday, custom))
     }
 }
+
+class SalidaDespuesDeMedianocheTest {
+    private val schedule = Schedules.default()
+    private val monday = LocalDate.of(2026, 12, 21)
+
+    @Test
+    fun `salir pasada la medianoche en dia laboral suma horas extra`() {
+        // Antes (y en la web) daba 60 - 1080 = -17h.
+        val r = WorkRecord(entrada = "09:00", salida = "01:00")
+        assertEquals(7 * 60, HorasCalc.diffMinutes(r, monday, schedule))
+        assertEquals(8 * 60, HorasCalc.totalDeltaMinutes(r.copy(adicionales = 1), monday, schedule))
+    }
+
+    @Test
+    fun `jornada normal no cambia`() {
+        assertEquals(-60, HorasCalc.diffMinutes(WorkRecord("09:00", "17:00"), monday, schedule))
+    }
+}

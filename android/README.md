@@ -43,10 +43,13 @@ android/
 │       ├── HorasCalc.kt    Diferencia, adicionales y total (igual que js/app.js)
 │       ├── Formatters.kt   "+1h 05m", fechas en español, textos de estado e historial
 │       ├── Report.kt       Filas del Excel, fila TOTAL A PAGAR, anchos de columna
+│       ├── ReportPeriod.kt Mes, rango o todo el historial para el reporte
+│       ├── Reminders.kt    Cuándo toca el próximo recordatorio de salida
 │       └── XlsxWriter.kt   Escribe el .xlsx sin librerías externas
 └── app/    App Android (Jetpack Compose)
     └── src/main/kotlin/cl/horasextra/
         ├── data/           Base de datos Room (registros y horario) y repositorio
+        ├── reminder/       Recordatorio de salida (WorkManager + notificación)
         ├── ui/             ViewModel, raíz de navegación y tema (colores de la web)
         └── ui/screens/     Configuración inicial, Inicio, Configuración y ventana de edición
 ```
@@ -76,11 +79,25 @@ android/
 | toast                              | Snackbar                                            |
 | `<input type="time">`              | `TimeField` (reloj de 24 horas)                     |
 
+## Mejoras respecto a la versión web
+
+- **Salidas después de medianoche:** si la salida es anterior a la entrada, se cuenta como del día
+  siguiente (salir a la 01:00 suma horas en vez de dar -17h). Y si el turno empezó ayer, el botón
+  **Salida** ofrece cerrar la jornada de ayer.
+- **Agregar un día olvidado:** botón **+ Agregar día** en el historial, con calendario (solo hasta hoy).
+- **Reporte por período:** al descargar o compartir se elige este mes, el mes anterior, todo el
+  historial o un rango de fechas. El nombre del archivo indica el período.
+- **Recordatorio de salida:** en Configuración se activa un aviso a la hora de salida programada
+  (o 15, 30 o 60 minutos después) si marcaste entrada y no salida. Usa WorkManager, así que sigue
+  funcionando después de reiniciar el teléfono. En Android 13 o superior pide permiso de notificaciones.
+
 ## Diferencias con la versión web
 
 - **Descargar reporte** abre el selector *Guardar como* de Android para elegir la carpeta
   (por defecto Descargas). Se agregó **Compartir reporte** en el menú para enviarlo por correo,
   WhatsApp o Drive.
 - Los datos guardados en la PWA no se traspasan: cada app tiene su propio almacenamiento.
+- Respaldo: Android guarda automáticamente una copia de la base de datos en Google Drive
+  (`allowBackup`), si la copia de seguridad está activada en el teléfono.
 - Las fechas se muestran con mayúscula solo al inicio ("Lunes, 21 de diciembre").
 - En la tarjeta "Total hoy" el número va siempre en blanco para que se lea bien sobre el fondo café.
