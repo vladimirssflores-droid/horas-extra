@@ -22,6 +22,20 @@ object Report {
             "horas-extra-${Formatters.dateKey(period.from)}_a_${Formatters.dateKey(period.to)}.xlsx"
     }
 
+    /** Totales de un período, en minutos (lo mismo que la fila TOTAL A PAGAR). */
+    data class Totals(val diffMinutes: Int, val additionalMinutes: Int, val days: Int) {
+        val totalMinutes: Int get() = diffMinutes + additionalMinutes
+    }
+
+    fun totals(records: Map<LocalDate, WorkRecord>, schedule: Schedule, period: ReportPeriod): Totals {
+        val inPeriod = filter(records, period)
+        return Totals(
+            diffMinutes = inPeriod.entries.sumOf { (d, r) -> HorasCalc.diffMinutes(r, d, schedule) ?: 0 },
+            additionalMinutes = inPeriod.values.sumOf { HorasCalc.additionalMinutes(it) },
+            days = inPeriod.size,
+        )
+    }
+
     /** Registros que caen dentro del período. */
     fun filter(records: Map<LocalDate, WorkRecord>, period: ReportPeriod): Map<LocalDate, WorkRecord> =
         records.filterKeys { period.contains(it) }

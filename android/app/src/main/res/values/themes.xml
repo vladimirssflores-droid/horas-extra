@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tema base de la ventana; los colores de la app se definen en Compose (ui/theme). -->
-    <style name="Theme.HorasExtra" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/cream_bg</item>
-        <item name="android:statusBarColor">@color/cream_bg</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="Theme.HorasExtra" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/neon_bg</item>
     </style>
 </resources>

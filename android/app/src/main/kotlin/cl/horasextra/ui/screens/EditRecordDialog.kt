@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import cl.horasextra.core.Formatters
 import cl.horasextra.core.WorkRecord
 import cl.horasextra.ui.components.TimeField
-import cl.horasextra.ui.theme.HxColors
+import cl.horasextra.ui.theme.Neon
 import java.time.LocalDate
 
 /** Ventana "Editar <fecha>" (o "Agregar <fecha>" para un día olvidado): entrada, salida y horas adicionales. */
@@ -68,7 +68,7 @@ fun EditRecordDialog(
 private fun Label(text: String) {
     Text(
         text,
-        color = HxColors.BrownMuted,
+        color = Neon.Muted,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
     )

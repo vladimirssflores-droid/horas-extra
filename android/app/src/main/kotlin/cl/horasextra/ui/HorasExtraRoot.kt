@@ -1,18 +1,25 @@
 package cl.horasextra.ui
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,19 +36,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.horasextra.MainActivity
 import cl.horasextra.core.ReportPeriod
 import cl.horasextra.core.WorkRecord
+import cl.horasextra.ui.components.NeonNavBar
 import cl.horasextra.ui.components.PastDatePickerDialog
 import cl.horasextra.ui.components.ReportRangePickerDialog
-import cl.horasextra.ui.screens.ReportPeriodDialog
+import cl.horasextra.ui.components.Tab
 import cl.horasextra.ui.screens.EditRecordDialog
-import cl.horasextra.ui.screens.HomeScreen
+import cl.horasextra.ui.screens.HistoryScreen
 import cl.horasextra.ui.screens.OnboardingScreen
+import cl.horasextra.ui.screens.ReportScreen
 import cl.horasextra.ui.screens.SettingsScreen
+import cl.horasextra.ui.screens.TodayScreen
+import cl.horasextra.ui.theme.Neon
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private enum class Screen { Home, Settings }
-
-/** Raíz de la interfaz: decide qué pantalla mostrar (como showView() en la app web). */
+/** Raíz de la interfaz: configuración inicial o las 4 pestañas (Hoy, Historial, Reporte, Ajustes). */
 @Composable
 fun HorasExtraRoot(
     onShare: (Uri) -> Unit,
@@ -48,71 +58,108 @@ fun HorasExtraRoot(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val pendingConfirm by vm.confirm.collectAsStateWithLifecycle()
-    val reportAction by vm.reportAction.collectAsStateWithLifecycle()
     val reminder by vm.reminder.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Hoy) }
     var editingDate by rememberSaveable { mutableStateOf<String?>(null) }
     var addingDay by rememberSaveable { mutableStateOf(false) }
     var editingIsNew by rememberSaveable { mutableStateOf(false) }
-    var pickingRangeFor by rememberSaveable { mutableStateOf<ReportAction?>(null) }
+
+    // Período elegido en Historial y Reporte: 0 = este mes, 1 = mes anterior, 2 = rango de fechas.
+    var segment by rememberSaveable { mutableIntStateOf(0) }
+    var rangeFrom by rememberSaveable { mutableStateOf<String?>(null) }
+    var rangeTo by rememberSaveable { mutableStateOf<String?>(null) }
+    var pickingRange by rememberSaveable { mutableStateOf(false) }
+    val period: ReportPeriod = when {
+        segment == 1 -> ReportPeriod.previousMonth(state.today)
+        segment == 2 && rangeFrom != null && rangeTo != null ->
+            ReportPeriod.Range(LocalDate.parse(rangeFrom), LocalDate.parse(rangeTo))
+        else -> ReportPeriod.currentMonth(state.today)
+    }
+    val onSegment: (Int) -> Unit = { i -> if (i == 2) pickingRange = true else segment = i }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
-
-    LaunchedEffect(Unit) {
-        vm.messages.collect { snackbar.showSnackbar(it) }
-    }
+    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
     // Selector "Guardar como" de Android: el usuario elige la carpeta (por defecto, Descargas).
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(MainActivity.XLSX_MIME),
     ) { uri -> if (uri != null) vm.saveReportTo(uri) }
 
-    // Se ejecuta cuando ya se eligió el período del reporte.
-    fun runReport(action: ReportAction, period: ReportPeriod) {
+    fun download() {
+        if (vm.choosePeriod(period)) saveLauncher.launch(vm.reportFileName())
+    }
+    fun share() {
         if (!vm.choosePeriod(period)) return
-        when (action) {
-            ReportAction.Save -> saveLauncher.launch(vm.reportFileName())
-            ReportAction.Share -> scope.launch {
-                val uri = vm.buildReportForSharing(context)
-                if (uri != null) onShare(uri) else vm.shareFailed()
-            }
+        scope.launch {
+            val uri = vm.buildReportForSharing(context)
+            if (uri != null) onShare(uri) else vm.shareFailed()
         }
     }
 
-    when {
-        state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Neon.Background),
+    ) {
+        when {
+            state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Neon.Orange)
+
+            !state.onboarded -> OnboardingScreen(initial = state.schedule, onFinish = { vm.finishOnboarding(it) })
+
+            else -> {
+                // Atrás desde otra pestaña vuelve a Hoy.
+                BackHandler(enabled = tab != Tab.Hoy) { tab = Tab.Hoy }
+                when (tab) {
+                    Tab.Hoy -> TodayScreen(
+                        state = state,
+                        onEntrada = { vm.onEntradaClick() },
+                        onSalida = { vm.onSalidaClick() },
+                        onAdicional = { vm.onAdicionalClick() },
+                        onAddDay = { addingDay = true },
+                    )
+                    Tab.Historial -> HistoryScreen(
+                        state = state,
+                        period = period,
+                        segment = segment,
+                        onSegment = onSegment,
+                        onEdit = { editingIsNew = false; editingDate = it.toString() },
+                        onAddDay = { addingDay = true },
+                        onDownload = { download() },
+                    )
+                    Tab.Reporte -> ReportScreen(
+                        state = state,
+                        period = period,
+                        segment = segment,
+                        onSegment = onSegment,
+                        onDownload = { download() },
+                        onShare = { share() },
+                    )
+                    Tab.Ajustes -> SettingsScreen(
+                        schedule = state.schedule,
+                        onSave = { vm.saveSettings(it) },
+                        onClearHistory = { vm.onClearHistoryClick() },
+                        reminder = reminder,
+                        onReminderChange = { enabled, delay -> vm.setReminder(enabled, delay) },
+                        onNotificationsDenied = { vm.notificationsDenied() },
+                    )
+                }
+                NeonNavBar(selected = tab, onSelect = { tab = it }, modifier = Modifier.align(Alignment.BottomCenter))
+            }
         }
 
-        !state.onboarded -> OnboardingScreen(initial = state.schedule, onFinish = { vm.finishOnboarding(it) })
-
-        screen == Screen.Settings -> SettingsScreen(
-            schedule = state.schedule,
-            snackbarHostState = snackbar,
-            onBack = { screen = Screen.Home },
-            onSave = { vm.saveSettings(it); screen = Screen.Home },
-            onClearHistory = { vm.onClearHistoryClick() },
-            reminder = reminder,
-            onReminderChange = { enabled, delay -> vm.setReminder(enabled, delay) },
-            onNotificationsDenied = { vm.notificationsDenied() },
-        )
-
-        else -> HomeScreen(
-            state = state,
-            snackbarHostState = snackbar,
-            onEntrada = { vm.onEntradaClick() },
-            onSalida = { vm.onSalidaClick() },
-            onAdicional = { vm.onAdicionalClick() },
-            onOpenSettings = { screen = Screen.Settings },
-            onDownloadReport = { vm.requestReport(ReportAction.Save) },
-            onShareReport = { vm.requestReport(ReportAction.Share) },
-            onEditRecord = { editingIsNew = false; editingDate = it.toString() },
-            onAddDay = { addingDay = true },
-        )
+        SnackbarHost(
+            snackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 84.dp),
+        ) { data ->
+            Snackbar(data, containerColor = Neon.Surface, contentColor = Neon.Text)
+        }
     }
 
     editingDate?.let { key ->
@@ -141,26 +188,15 @@ fun HorasExtraRoot(
         )
     }
 
-    reportAction?.let { action ->
-        ReportPeriodDialog(
-            action = action,
-            today = state.today,
-            onDismiss = { vm.dismissReportDialog() },
-            onPick = { period -> runReport(action, period) },
-            onPickRange = {
-                vm.dismissReportDialog()
-                pickingRangeFor = action
-            },
-        )
-    }
-
-    pickingRangeFor?.let { action ->
+    if (pickingRange) {
         ReportRangePickerDialog(
             today = state.today,
-            onDismiss = { pickingRangeFor = null },
+            onDismiss = { pickingRange = false },
             onPick = { from, to ->
-                pickingRangeFor = null
-                runReport(action, ReportPeriod.Range(from, to))
+                pickingRange = false
+                rangeFrom = from.toString()
+                rangeTo = to.toString()
+                segment = 2
             },
         )
     }

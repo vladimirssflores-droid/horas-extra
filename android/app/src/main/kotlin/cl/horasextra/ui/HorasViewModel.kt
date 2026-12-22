@@ -58,9 +58,6 @@ sealed interface PendingConfirm {
     data object ClearHistory : PendingConfirm
 }
 
-/** Qué hacer con el reporte una vez elegido el período. */
-enum class ReportAction { Save, Share }
-
 class HorasViewModel(private val app: HorasExtraApp) : ViewModel() {
 
     private val repo = app.repository
@@ -80,9 +77,6 @@ class HorasViewModel(private val app: HorasExtraApp) : ViewModel() {
     val messages = _messages.receiveAsFlow()
 
     val confirm = MutableStateFlow<PendingConfirm?>(null)
-
-    /** Acción de reporte esperando que se elija el período (muestra el diálogo de período). */
-    val reportAction = MutableStateFlow<ReportAction?>(null)
 
     /** Período elegido mientras el usuario escoge dónde guardar el archivo. */
     private var pendingPeriod: ReportPeriod = ReportPeriod.All
@@ -214,24 +208,15 @@ class HorasViewModel(private val app: HorasExtraApp) : ViewModel() {
 
     // --- Reporte Excel (mejora 4: por período) ---
 
-    fun requestReport(action: ReportAction) {
-        if (state.value.records.isEmpty()) {
-            message("Todavía no hay registros para descargar")
-        } else {
-            reportAction.value = action
-        }
-    }
-
-    fun dismissReportDialog() {
-        reportAction.value = null
-    }
-
     /**
-     * Se eligió el período. Devuelve true si hay registros en él; si no, avisa y devuelve false.
+     * Prepara el reporte del período. Devuelve true si hay registros en él; si no, avisa y devuelve false.
      * Para "Guardar", la pantalla abre luego el selector de archivo con [reportFileName].
      */
     fun choosePeriod(period: ReportPeriod): Boolean {
-        reportAction.value = null
+        if (state.value.records.isEmpty()) {
+            message("Todavía no hay registros para descargar")
+            return false
+        }
         if (Report.filter(state.value.records, period).isEmpty()) {
             message("No hay registros en ${ReportPeriod.label(period).lowercase()}")
             return false
