@@ -45,13 +45,15 @@ android/
 │       ├── Report.kt       Filas del Excel, fila TOTAL A PAGAR, anchos de columna
 │       ├── ReportPeriod.kt Mes, rango o todo el historial para el reporte
 │       ├── Reminders.kt    Cuándo toca el próximo recordatorio de salida
+│       ├── TodayProgress.kt Avance del anillo de la pantalla Hoy
 │       └── XlsxWriter.kt   Escribe el .xlsx sin librerías externas
 └── app/    App Android (Jetpack Compose)
     └── src/main/kotlin/cl/horasextra/
         ├── data/           Base de datos Room (registros y horario) y repositorio
         ├── reminder/       Recordatorio de salida (WorkManager + notificación)
-        ├── ui/             ViewModel, raíz de navegación y tema (colores de la web)
-        └── ui/screens/     Configuración inicial, Inicio, Configuración y ventana de edición
+        ├── ui/             ViewModel, raíz con las 4 pestañas y tema neón
+        ├── ui/components/  Anillo, botones neón, barra de pestañas, selectores de fecha y hora
+        └── ui/screens/     Configuración inicial, Hoy, Historial, Reporte, Ajustes y edición
 ```
 
 ## Por qué este stack
@@ -79,6 +81,24 @@ android/
 | toast                              | Snackbar                                            |
 | `<input type="time">`              | `TimeField` (reloj de 24 horas)                     |
 
+## Diseño: A · Anillo de jornada (neón)
+
+Tema oscuro con superficies en relieve (3D simulado) y neón naranja suave, según el mockup
+"Diseño elegido · A neón". La app tiene 4 pestañas abajo:
+
+- **Hoy:** anillo que avanza hasta tu salida programada (se actualiza solo cada 30 s), diferencia,
+  adicionales y total del día, y un botón principal que cambia solo: Marcar entrada → Marcar salida →
+  Salida marcada (tocarlo de nuevo pregunta si actualizar la salida). Si quedó abierta la jornada de
+  ayer, el botón ofrece cerrarla. Accesos rápidos a +1h adicional y Agregar día.
+- **Historial:** días del período elegido (este mes, mes anterior o fechas), total a pagar, agregar
+  día y descargar el Excel de ese período. Tocar un día abre la edición.
+- **Reporte:** totales del período (diferencia, adicionales, días) y botones Descargar y Compartir.
+- **Ajustes:** horario por día, recordatorio de salida y borrar historial.
+
+Los efectos están en `ui/theme/Neumorphism.kt` (relieve y halo) y `ui/components/NeonComponents.kt`
+(anillo, botones, recuadros). El relieve usa sombras que Android dibuja desde la versión 9; en 8.x
+se ve plano. La letra es la del sistema (Roboto); el mockup usa Space Grotesk.
+
 ## Mejoras respecto a la versión web
 
 - **Salidas después de medianoche:** si la salida es anterior a la entrada, se cuenta como del día
@@ -100,4 +120,3 @@ android/
 - Respaldo: Android guarda automáticamente una copia de la base de datos en Google Drive
   (`allowBackup`), si la copia de seguridad está activada en el teléfono.
 - Las fechas se muestran con mayúscula solo al inicio ("Lunes, 21 de diciembre").
-- En la tarjeta "Total hoy" el número va siempre en blanco para que se lea bien sobre el fondo café.

@@ -2,7 +2,9 @@ package cl.horasextra.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -18,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cl.horasextra.core.Formatters
 import cl.horasextra.core.HorasCalc
+import cl.horasextra.ui.theme.Neon
+import cl.horasextra.ui.theme.neuInset
 import java.time.LocalTime
 
 /**
@@ -39,7 +43,10 @@ fun TimeField(
     OutlinedButton(
         onClick = { open = true },
         enabled = enabled,
-        modifier = modifier,
+        modifier = modifier.neuInset(12.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = null,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Neon.Text, disabledContentColor = Neon.Disabled),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(value ?: "--:--")

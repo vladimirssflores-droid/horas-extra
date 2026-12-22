@@ -3,66 +3,84 @@ package cl.horasextra.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Paleta tomada de css/styles.css de la app web. */
-object HxColors {
-    val CreamBg = Color(0xFFFBF3E3)
-    val CreamPanel = Color(0xFFFFFDF8)
-    val CreamBorder = Color(0xFFE8DBC0)
-    val BrownText = Color(0xFF4A3F30)
-    val BrownMuted = Color(0xFF8A7B63)
-    val Tan = Color(0xFFB98A54)
-    val TanDark = Color(0xFF9C7343)
-    val Sage = Color(0xFF93A87E)
-    val SageDark = Color(0xFF728362)
-    val Terracotta = Color(0xFFC3785A)
-    val TerracottaDark = Color(0xFFA45F44)
-    val Mustard = Color(0xFFD6A94A)
-    val MustardDark = Color(0xFFB78B31)
-    val Danger = Color(0xFFB85C4A)
+/**
+ * Paleta del diseño "A · Anillo de jornada" en estilo 3D oscuro con neón suave
+ * (ver el mockup, página "Diseño elegido · A neón").
+ */
+object Neon {
+    val Background = Color(0xFF1C1D21)
+    val Surface = Color(0xFF232428)
+    val Inset = Color(0xFF1E1F23)
+    val ShadowDark = Color(0xFF111214)
+    val ShadowLight = Color(0xFF2E3036)
+    val Track = Color(0xFF2A2C31)
 
-    /** Verde si es positivo, terracota si es negativo, color normal si es cero. */
-    fun forMinutes(minutes: Int?, neutral: Color = BrownText): Color = when {
+    val Text = Color(0xFFECEAE6)
+    val TextBright = Color(0xFFFFFFFF)
+    val Muted = Color(0xFF9A9EA6)
+    val Disabled = Color(0xFF6F737B)
+
+    /** Naranja neón: acción principal, anillo, valores positivos. */
+    val Orange = Color(0xFFFF7A45)
+    val OrangeSoft = Color(0xFFFF8A5B)
+    val OrangeLight = Color(0xFFFFB347)
+    val OrangeDeep = Color(0xFFFF5A36)
+    val ButtonFill = Color(0xFF26221F)
+
+    /** Dorado: horas adicionales. */
+    val Gold = Color(0xFFF2C66D)
+
+    /** Azul suave: diferencia negativa (saliste antes). */
+    val Negative = Color(0xFF8FB8FF)
+    val Danger = Color(0xFFF08A7C)
+
+    fun forMinutes(minutes: Int?, neutral: Color = Text): Color = when {
         minutes == null || minutes == 0 -> neutral
-        minutes > 0 -> SageDark
-        else -> TerracottaDark
+        minutes > 0 -> OrangeSoft
+        else -> Negative
     }
 }
 
-private val LightColors = lightColorScheme(
-    primary = HxColors.Tan,
-    onPrimary = Color.White,
-    primaryContainer = HxColors.CreamBorder,
-    onPrimaryContainer = HxColors.BrownText,
-    secondary = HxColors.Sage,
-    onSecondary = Color.White,
-    tertiary = HxColors.Mustard,
-    background = HxColors.CreamBg,
-    onBackground = HxColors.BrownText,
-    surface = HxColors.CreamPanel,
-    onSurface = HxColors.BrownText,
-    surfaceVariant = HxColors.CreamBg,
-    onSurfaceVariant = HxColors.BrownMuted,
-    surfaceContainer = HxColors.CreamPanel,
-    surfaceContainerHigh = HxColors.CreamPanel,
-    surfaceContainerHighest = HxColors.CreamBorder,
-    outline = HxColors.CreamBorder,
-    outlineVariant = HxColors.CreamBorder,
-    error = HxColors.Danger,
-    onError = Color.White,
+private val NeonColors = darkColorScheme(
+    primary = Neon.Orange,
+    onPrimary = Neon.ShadowDark,
+    primaryContainer = Neon.ButtonFill,
+    onPrimaryContainer = Neon.TextBright,
+    secondary = Neon.Gold,
+    onSecondary = Neon.ShadowDark,
+    tertiary = Neon.OrangeLight,
+    background = Neon.Background,
+    onBackground = Neon.Text,
+    surface = Neon.Surface,
+    onSurface = Neon.Text,
+    surfaceVariant = Neon.Inset,
+    onSurfaceVariant = Neon.Muted,
+    surfaceContainerLowest = Neon.Inset,
+    surfaceContainerLow = Neon.Surface,
+    surfaceContainer = Neon.Surface,
+    surfaceContainerHigh = Neon.Surface,
+    surfaceContainerHighest = Neon.Track,
+    inverseSurface = Neon.Text,
+    inverseOnSurface = Neon.Background,
+    outline = Neon.Disabled,
+    outlineVariant = Neon.Track,
+    error = Neon.Danger,
+    onError = Neon.ShadowDark,
 )
 
-private val HxShapes = Shapes(
+private val NeonShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
 fun HorasExtraTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = LightColors, shapes = HxShapes, content = content)
+    MaterialTheme(colorScheme = NeonColors, shapes = NeonShapes, content = content)
 }
