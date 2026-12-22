@@ -99,6 +99,14 @@ Los efectos están en `ui/theme/Neumorphism.kt` (relieve y halo) y `ui/component
 (anillo, botones, recuadros). El relieve usa sombras que Android dibuja desde la versión 9; en 8.x
 se ve plano. La letra es la del sistema (Roboto); el mockup usa Space Grotesk.
 
+### Ícono
+
+Ícono adaptable "anillo neón" hecho con vectores (se ve nítido en todos los tamaños y formas de
+ícono): `res/drawable/ic_launcher_foreground.xml` (disco, arco con brillo y agujas),
+`ic_launcher_background.xml` (fondo oscuro) e `ic_launcher_monochrome.xml` (para los íconos con
+tema del sistema en Android 13+). Se arman en `res/mipmap-anydpi-v26/`. La notificación usa el
+mismo anillo en `ic_notification.xml`.
+
 ## Mejoras respecto a la versión web
 
 - **Salidas después de medianoche:** si la salida es anterior a la entrada, se cuenta como del día
