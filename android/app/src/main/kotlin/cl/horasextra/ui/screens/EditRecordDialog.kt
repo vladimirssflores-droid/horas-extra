@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import cl.horasextra.core.DaySchedule
 import cl.horasextra.core.Formatters
 import cl.horasextra.core.WorkRecord
 import cl.horasextra.ui.components.TimeField
@@ -29,6 +30,7 @@ fun EditRecordDialog(
     date: LocalDate,
     record: WorkRecord,
     isNew: Boolean = false,
+    daySchedule: DaySchedule? = null,
     onDismiss: () -> Unit,
     onSave: (entrada: String?, salida: String?, adicionales: Int) -> Unit,
 ) {
@@ -42,9 +44,9 @@ fun EditRecordDialog(
         text = {
             Column {
                 Label("Entrada")
-                TimeField(entrada, { entrada = it }, Modifier.fillMaxWidth(), allowClear = true, title = "Entrada")
+                TimeField(entrada, { entrada = it }, Modifier.fillMaxWidth(), allowClear = true, title = "Entrada", habitual = daySchedule?.takeIf { it.enabled }?.start)
                 Label("Salida")
-                TimeField(salida, { salida = it }, Modifier.fillMaxWidth(), allowClear = true, title = "Salida")
+                TimeField(salida, { salida = it }, Modifier.fillMaxWidth(), allowClear = true, title = "Salida", habitual = daySchedule?.takeIf { it.enabled }?.end)
                 Label("Horas adicionales")
                 OutlinedTextField(
                     value = adicionales,

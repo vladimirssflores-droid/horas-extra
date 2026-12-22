@@ -15,8 +15,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.horasextra.core.DaySchedule
+import cl.horasextra.core.HorasCalc
 import cl.horasextra.core.Schedule
 import cl.horasextra.core.Schedules
+import cl.horasextra.core.TimeWheel
 import cl.horasextra.ui.theme.Neon
 import cl.horasextra.ui.theme.neuRaised
 
@@ -60,6 +62,8 @@ fun ScheduleEditor(
                     onValueChange = { update(entry.copy(start = it ?: DaySchedule.DEFAULT_START)) },
                     enabled = entry.enabled,
                     title = "Entrada del ${Schedules.dayLabel(day).lowercase()}",
+                    habitual = DaySchedule.DEFAULT_START,
+                    hint = { start -> workdayHint("hasta ${entry.end}", start, HorasCalc.timeToMinutes(entry.end)) },
                 )
                 Spacer(Modifier.width(6.dp))
                 TimeField(
@@ -67,8 +71,14 @@ fun ScheduleEditor(
                     onValueChange = { update(entry.copy(end = it ?: DaySchedule.DEFAULT_END)) },
                     enabled = entry.enabled,
                     title = "Salida del ${Schedules.dayLabel(day).lowercase()}",
+                    habitual = DaySchedule.DEFAULT_END,
+                    hint = { end -> workdayHint("desde ${entry.start}", HorasCalc.timeToMinutes(entry.start), end) },
                 )
             }
         }
     }
 }
+
+/** "Jornada hasta 18:00: 9h 00m" bajo el título de la hoja de hora; se recalcula al girar las ruedas. */
+private fun workdayHint(other: String, start: Int?, end: Int?): String =
+    if (start == null || end == null) "" else "Jornada $other: ${TimeWheel.lengthLabel(TimeWheel.lengthBetween(start, end))}"
