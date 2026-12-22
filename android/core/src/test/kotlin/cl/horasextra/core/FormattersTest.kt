@@ -54,3 +54,14 @@ class FormattersTest {
         assertEquals("08:30 - --:-- · +3h adicionales", Formatters.historyDetail(WorkRecord("08:30", null, 3)))
     }
 }
+
+class EstadoJornadaAbiertaTest {
+    @Test
+    fun `muestra la jornada de ayer abierta`() {
+        assertEquals(
+            "Trabajando desde ayer a las 22:00",
+            Formatters.statusText(null, openYesterday = WorkRecord(entrada = "22:00")),
+        )
+        assertEquals("21 dic 2026", Formatters.shortDate(LocalDate.of(2026, 12, 21)))
+    }
+}

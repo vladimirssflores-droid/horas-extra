@@ -23,11 +23,12 @@ import cl.horasextra.ui.components.TimeField
 import cl.horasextra.ui.theme.HxColors
 import java.time.LocalDate
 
-/** Ventana "Editar <fecha>": entrada, salida y horas adicionales de un día del historial. */
+/** Ventana "Editar <fecha>" (o "Agregar <fecha>" para un día olvidado): entrada, salida y horas adicionales. */
 @Composable
 fun EditRecordDialog(
     date: LocalDate,
     record: WorkRecord,
+    isNew: Boolean = false,
     onDismiss: () -> Unit,
     onSave: (entrada: String?, salida: String?, adicionales: Int) -> Unit,
 ) {
@@ -37,7 +38,7 @@ fun EditRecordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Editar ${Formatters.dateLabelCapitalized(date)}") },
+        title = { Text((if (isNew) "Agregar " else "Editar ") + Formatters.dateLabelCapitalized(date)) },
         text = {
             Column {
                 Label("Entrada")

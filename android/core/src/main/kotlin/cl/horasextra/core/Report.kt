@@ -14,13 +14,27 @@ object Report {
     /** Anchos de columna en caracteres (los mismos "wch" de la app web). */
     val COLUMN_WIDTHS = listOf(20.0, 9.0, 9.0, 16.0, 12.0, 16.0, 12.0)
 
-    fun fileName(today: LocalDate): String = "horas-extra-${Formatters.dateKey(today)}.xlsx"
+    /** Nombre del archivo. Para todo el historial es igual que en la web: horas-extra-AAAA-MM-DD.xlsx. */
+    fun fileName(today: LocalDate, period: ReportPeriod = ReportPeriod.All): String = when (period) {
+        ReportPeriod.All -> "horas-extra-${Formatters.dateKey(today)}.xlsx"
+        is ReportPeriod.Month -> "horas-extra-${period.month}.xlsx"
+        is ReportPeriod.Range ->
+            "horas-extra-${Formatters.dateKey(period.from)}_a_${Formatters.dateKey(period.to)}.xlsx"
+    }
 
-    fun buildRows(records: Map<LocalDate, WorkRecord>, schedule: Schedule): List<List<String>> {
+    /** Registros que caen dentro del período. */
+    fun filter(records: Map<LocalDate, WorkRecord>, period: ReportPeriod): Map<LocalDate, WorkRecord> =
+        records.filterKeys { period.contains(it) }
+
+    fun buildRows(
+        records: Map<LocalDate, WorkRecord>,
+        schedule: Schedule,
+        period: ReportPeriod = ReportPeriod.All,
+    ): List<List<String>> {
         val rows = mutableListOf(HEADER)
         var sumDiff = 0
         var sumAdicional = 0
-        for ((date, record) in records.toSortedMap()) {
+        for ((date, record) in filter(records, period).toSortedMap()) {
             val scheduledEnd = HorasCalc.scheduledEndMinutes(date, schedule)
             val diff = HorasCalc.diffMinutes(record, date, schedule)
             val total = HorasCalc.totalDeltaMinutes(record, date, schedule)

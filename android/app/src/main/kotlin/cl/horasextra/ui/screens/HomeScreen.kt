@@ -30,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -65,6 +66,7 @@ fun HomeScreen(
     onDownloadReport: () -> Unit,
     onShareReport: () -> Unit,
     onEditRecord: (LocalDate) -> Unit,
+    onAddDay: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -115,15 +117,23 @@ fun HomeScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item { StatusCard(state.todayRecord, state.today, state.schedule) }
+            item { StatusCard(state.todayRecord, state.openYesterday, state.today, state.schedule) }
             item { ActionButtons(onEntrada, onSalida, onAdicional) }
             item {
-                Text(
-                    "Historial",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                ) {
+                    Text(
+                        "Historial",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onAddDay) { Text("+ Agregar día") }
+                }
             }
             if (history.isEmpty()) {
                 item {
@@ -159,7 +169,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatusCard(record: WorkRecord?, today: LocalDate, schedule: Schedule) {
+private fun StatusCard(record: WorkRecord?, openYesterday: WorkRecord?, today: LocalDate, schedule: Schedule) {
     val diff = HorasCalc.diffMinutes(record, today, schedule)
     val total = HorasCalc.totalDeltaMinutes(record, today, schedule)
     val adicionales = HorasCalc.additionalMinutes(record)
@@ -172,7 +182,7 @@ private fun StatusCard(record: WorkRecord?, today: LocalDate, schedule: Schedule
         Column(Modifier.padding(16.dp)) {
             Text("Estado de hoy", color = HxColors.BrownMuted, style = MaterialTheme.typography.bodySmall)
             Text(
-                Formatters.statusText(record),
+                Formatters.statusText(record, openYesterday),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),

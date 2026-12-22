@@ -12,6 +12,7 @@ object Formatters {
     private val SPANISH: Locale = Locale.forLanguageTag("es-ES")
     private val DATE_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", SPANISH)
     private val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+    private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", SPANISH)
 
     private fun pad2(n: Int): String = n.toString().padStart(2, '0')
 
@@ -48,8 +49,13 @@ object Formatters {
     /** "lunes, 21 de diciembre de 2026" (columna Día del reporte). */
     fun reportDate(date: LocalDate): String = "${dateLabel(date)} de ${date.year}"
 
+    /** "21 dic 2026". */
+    fun shortDate(date: LocalDate): String = date.format(SHORT_DATE).replace(".", "")
+
     /** Texto de estado de hoy en la tarjeta principal. */
-    fun statusText(record: WorkRecord?): String = when {
+    fun statusText(record: WorkRecord?, openYesterday: WorkRecord? = null): String = when {
+        record?.entrada == null && openYesterday?.entrada != null ->
+            "Trabajando desde ayer a las ${openYesterday.entrada}"
         record?.entrada != null && record.salida != null ->
             "Jornada completada (${record.entrada} – ${record.salida})"
         record?.entrada != null -> "Trabajando desde ${record.entrada}"
