@@ -168,6 +168,7 @@ fun HorasExtraRoot(
             date = date,
             record = state.records[date] ?: WorkRecord(),
             isNew = editingIsNew && state.records[date] == null,
+            daySchedule = state.schedule[date.dayOfWeek],
             onDismiss = { editingDate = null },
             onSave = { entrada, salida, adicionales ->
                 vm.saveEdit(date, entrada, salida, adicionales)
