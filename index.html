@@ -3,134 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3E4C8">
+<meta name="theme-color" content="#1C1D21">
+<meta name="color-scheme" content="dark">
+<!-- iPhone: al agregarla a la pantalla de inicio se abre como app, sin las barras de Safari. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Horas Extra">
+<meta name="format-detection" content="telephone=no">
 <title>Registro de Horas Extra</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
+<!-- Íconos de línea (los mismos trazos que NeonIcons.kt). Se usan con <use href="#i-..."> -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6"/><path d="M9 17h6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M5 5l2 2"/><path d="M17 17l2 2"/><path d="M5 19l2-2"/><path d="M17 7l2-2"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
+
 <div id="app">
 
-  <!-- ONBOARDING -->
-  <section id="view-onboarding" class="view hidden">
-    <header class="topbar">
-      <h1>Configuración inicial</h1>
-    </header>
-    <div class="scroll-area">
-      <p class="hint">Indica tu horario habitual para cada día. Desmarca los días que no trabajas.</p>
-      <div id="onboarding-schedule" class="schedule-list"></div>
+  <!-- CONFIGURACIÓN INICIAL (solo la primera vez) -->
+  <main id="view-onboarding" class="view view--narrow" hidden>
+    <h1 class="title">Configuración inicial</h1>
+    <p class="hint">Indica tu horario habitual para cada día. Desmarca los días que no trabajas.</p>
+    <div id="onboarding-schedule"></div>
+    <button id="btn-finish-onboarding" class="neon-btn"><svg class="icon"><use href="#i-in"/></svg>Comenzar a registrar</button>
+  </main>
 
-      <button id="btn-finish-onboarding" class="btn btn-primary btn-block">Comenzar a registrar</button>
-    </div>
-  </section>
-
-  <!-- HOME -->
-  <section id="view-home" class="view hidden">
-    <header class="topbar">
+  <!-- HOY -->
+  <main id="view-hoy" class="view view--today" hidden>
+    <header class="today-head">
+      <span class="today-badge raised"><svg class="icon"><use href="#i-clock"/></svg></span>
       <div>
-        <h1>Horas Extra</h1>
-        <p id="today-date" class="subtitle"></p>
+        <h1 class="today-title">TU JORNADA</h1>
+        <p id="today-date" class="muted small"></p>
       </div>
-      <button id="btn-menu" class="icon-btn" aria-label="Menú">☰</button>
     </header>
 
-    <div class="scroll-area">
-      <div class="card status-card">
-        <p class="status-label">Estado de hoy</p>
-        <p id="status-text" class="status-text">Sin marcar entrada</p>
-        <div class="totals-row">
-          <div class="total-item">
-            <span id="total-jornada" class="total-value">0h 00m</span>
-            <span class="total-label">Diferencia</span>
-          </div>
-          <div class="total-item">
-            <span id="total-adicionales" class="total-value">0h 00m</span>
-            <span class="total-label">Adicionales</span>
-          </div>
-          <div class="total-item total-item--main">
-            <span id="total-dia" class="total-value">0h 00m</span>
-            <span class="total-label">Total hoy</span>
-          </div>
+    <div id="ring" class="ring raised" role="img">
+      <div class="ring-inset inset"></div>
+      <canvas id="ring-canvas"></canvas>
+      <div class="ring-text">
+        <span id="ring-top" class="muted small"></span>
+        <span id="ring-worked" class="ring-worked"></span>
+        <span id="ring-bottom" class="muted small"></span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat inset"><span class="stat-label">Diferencia</span><span id="stat-diff" class="stat-value"></span></div>
+      <div class="stat inset"><span class="stat-label">Adicionales</span><span id="stat-extra" class="stat-value c-gold"></span></div>
+      <div class="stat inset"><span class="stat-label">Hoy</span><span id="stat-total" class="stat-value"></span></div>
+    </div>
+
+    <button id="btn-main" class="neon-btn"><svg class="icon"><use id="btn-main-icon" href="#i-in"/></svg><span id="btn-main-label"></span></button>
+
+    <div class="quick">
+      <button id="btn-adicional" class="pill pill--gold"><b class="c-gold">+1h</b>&nbsp;adicional</button>
+      <button class="pill" data-action="add-day">Agregar día</button>
+    </div>
+  </main>
+
+  <!-- HISTORIAL -->
+  <main id="view-historial" class="view" hidden>
+    <header class="history-head">
+      <div>
+        <p id="history-period" class="muted small"></p>
+        <h1 class="title">Historial</h1>
+      </div>
+      <div class="history-total">
+        <span class="muted tiny">a pagar</span>
+        <span id="history-total" class="history-total-value"></span>
+      </div>
+    </header>
+    <div class="segments inset" data-segments></div>
+    <div id="history-list" class="history-list"></div>
+    <div class="row-2">
+      <button class="pill" data-action="add-day">+ Agregar día</button>
+      <button class="neon-btn neon-btn--48" data-action="download">Descargar Excel</button>
+    </div>
+  </main>
+
+  <!-- REPORTE -->
+  <main id="view-reporte" class="view" hidden>
+    <h1 class="title">Reporte</h1>
+    <div class="segments inset" data-segments></div>
+    <section class="report-card raised">
+      <p id="report-period" class="muted small"></p>
+      <p id="report-total" class="report-total"></p>
+      <div class="stats">
+        <div class="stat inset"><span class="stat-label">Diferencia</span><span id="report-diff" class="stat-value"></span></div>
+        <div class="stat inset"><span class="stat-label">Adicionales</span><span id="report-extra" class="stat-value c-gold"></span></div>
+        <div class="stat inset"><span class="stat-label">Días</span><span id="report-days" class="stat-value"></span></div>
+      </div>
+    </section>
+    <p id="report-file" class="muted small"></p>
+    <button class="neon-btn" data-action="download"><svg class="icon"><use href="#i-report"/></svg>Descargar Excel</button>
+    <button id="btn-share" class="pill">Compartir por correo, WhatsApp o Drive</button>
+  </main>
+
+  <!-- AJUSTES -->
+  <main id="view-ajustes" class="view view--narrow" hidden>
+    <h1 class="title">Ajustes</h1>
+    <div id="settings-schedule"></div>
+    <button id="btn-save-settings" class="neon-btn neon-btn--52">Guardar horario</button>
+    <section class="reminder raised">
+      <div class="reminder-head">
+        <div>
+          <h2 class="reminder-title">Recordatorio de salida</h2>
+          <p class="muted tiny">Si pasó tu hora y no marcaste</p>
         </div>
+        <label class="switch"><input id="reminder-enabled" type="checkbox" role="switch" aria-label="Recordatorio de salida"><span class="switch-track"></span></label>
       </div>
+      <div id="reminder-options" class="reminder-options" hidden></div>
+      <p class="muted tiny reminder-note">En la web solo avisa mientras la app está abierta. Si estaba cerrada, te lo muestra al volver a abrirla.</p>
+    </section>
+    <button id="btn-clear-history" class="danger-btn">Borrar historial de registros</button>
+  </main>
 
-      <div class="actions-grid">
-        <button id="btn-entrada" class="btn action-btn action-entrada">
-          <span class="action-icon">→</span>
-          <span>Entrada</span>
-        </button>
-        <button id="btn-salida" class="btn action-btn action-salida">
-          <span class="action-icon">←</span>
-          <span>Salida</span>
-        </button>
-        <button id="btn-adicional" class="btn action-btn action-adicional">
-          <span class="action-icon">+1h</span>
-          <span>Hora adicional</span>
-        </button>
-      </div>
+  <!-- BARRA DE PESTAÑAS -->
+  <nav id="navbar" class="navbar raised" aria-label="Secciones" hidden>
+    <button data-tab="hoy"><svg class="icon"><use href="#i-clock"/></svg>Hoy</button>
+    <button data-tab="historial"><svg class="icon"><use href="#i-history"/></svg>Historial</button>
+    <button data-tab="reporte"><svg class="icon"><use href="#i-report"/></svg>Reporte</button>
+    <button data-tab="ajustes"><svg class="icon"><use href="#i-settings"/></svg>Ajustes</button>
+  </nav>
 
-      <div class="section-header">
-        <h2>Historial</h2>
-      </div>
-      <div id="history-list" class="history-list"></div>
-
-      <button id="btn-download-report" class="btn btn-secondary btn-block">Descargar reporte (Excel)</button>
-    </div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section id="view-settings" class="view hidden">
-    <header class="topbar">
-      <button id="btn-back-settings" class="icon-btn" aria-label="Volver">←</button>
-      <h1>Configuración</h1>
-    </header>
-    <div class="scroll-area">
-      <p class="hint">Horario laboral por día</p>
-      <div id="settings-schedule" class="schedule-list"></div>
-
-      <button id="btn-save-settings" class="btn btn-primary btn-block">Guardar cambios</button>
-
-      <div class="danger-zone">
-        <button id="btn-clear-history" class="btn btn-danger btn-block">Borrar historial de registros</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- MENU OVERLAY -->
-  <div id="menu-overlay" class="overlay hidden">
-    <div class="menu-panel">
-      <button class="menu-item" data-action="settings">Configurar horario</button>
-      <button class="menu-item" data-action="download-report">Descargar reporte (Excel)</button>
-      <button class="menu-item menu-item--close" data-action="close">Cerrar</button>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast" class="toast hidden"></div>
-
-  <!-- EDIT ENTRY MODAL -->
-  <div id="modal-overlay" class="overlay hidden">
-    <div class="modal">
-      <h3 id="modal-title">Editar registro</h3>
-      <label class="field-label">Entrada</label>
-      <input type="time" id="modal-entrada" class="input">
-      <label class="field-label">Salida</label>
-      <input type="time" id="modal-salida" class="input">
-      <label class="field-label">Horas adicionales</label>
-      <input type="number" id="modal-adicionales" class="input" min="0" step="1">
-      <div class="modal-actions">
-        <button id="modal-cancel" class="btn btn-secondary">Cancelar</button>
-        <button id="modal-save" class="btn btn-primary">Guardar</button>
-      </div>
-    </div>
-  </div>
-
+  <div id="toast" class="toast raised" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script src="lib/xlsx.mini.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/components.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

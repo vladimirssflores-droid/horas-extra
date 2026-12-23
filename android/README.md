@@ -107,7 +107,9 @@ se ve plano. La letra es la del sistema (Roboto); el mockup usa Space Grotesk.
 tema del sistema en Android 13+). Se arman en `res/mipmap-anydpi-v26/`. La notificación usa el
 mismo anillo en `ic_notification.xml`.
 
-## Mejoras respecto a la versión web
+## Mejoras respecto a la primera versión web
+
+La web actual ya tiene estas mismas mejoras; solo cambia el recordatorio, que en la web avisa con la app abierta.
 
 - **Salidas después de medianoche:** si la salida es anterior a la entrada, se cuenta como del día
   siguiente (salir a la 01:00 suma horas en vez de dar -17h). Y si el turno empezó ayer, el botón
