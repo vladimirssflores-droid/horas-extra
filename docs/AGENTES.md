@@ -24,6 +24,14 @@ Esto funciona solo en Claude Code. En Claude Duet no cambia nada.
 
 3. Cuando termine, cierra PowerShell y ábrelo de nuevo.
 4. Escribe `claude --version` y presiona **Enter**. Debe salir un número de versión.
+
+   Si dice que no reconoce `claude`, Windows todavía no sabe dónde quedó instalado. Pega estas dos líneas juntas, presiona **Enter**, y cierra y vuelve a abrir PowerShell (y Android Studio, si lo tienes abierto):
+
+   ```powershell
+   $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+   [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
+   ```
+
 5. Escribe `git --version` y presiona **Enter**. Si dice que no reconoce `git`, instala [Git for Windows](https://git-scm.com/downloads/win) con las opciones que trae marcadas, y vuelve a abrir PowerShell.
 
 ## 2. Traer estos archivos a tu computador
